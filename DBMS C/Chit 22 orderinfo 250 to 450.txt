@@ -1,0 +1,60 @@
+Chit 22: 
+Collection “orderinfo“ which contains the documents given as below(Perform on Mongo Terminal) 
+{ 
+} 
+cust_id:123 
+cust_name:”abc”, 
+status:”A”, 
+price:250 
+i. 
+Display the name of the customer having the price between 250 and 450 
+ii. Increment the price by 10 for cust_id: 123 and decrement the price by 5 for cust_id: 124 
+iii. Remove any one of the field from the orderinfo collection. 
+iv. Find the name of the customer whose status is either A or price is 250 or both.
+
+mongo
+
+use chit22db
+
+db.createCollection("orderinfo")
+
+db.orderinfo.insertMany([
+  { cust_id: 123, cust_name: "Rajvaibhavi Kalbhor", status: "A", price: 250 },
+  { cust_id: 124, cust_name: "Vaishnavi Patil", status: "B", price: 300 },
+  { cust_id: 125, cust_name: "Madhura Dhake", status: "C", price: 450 },
+  { cust_id: 126, cust_name: "Mansi Shinde", status: "A", price: 500 },
+  { cust_id: 127, cust_name: "Mahek Kadam", status: "B", price: 200 }
+])
+
+
+db.orderinfo.find(
+  { price: { $gte: 250, $lte: 450 } },
+  { cust_name: 1, _id: 0 }
+)
+
+// Increment by 10
+db.orderinfo.updateOne(
+  { cust_id: 123 },
+  { $inc: { price: 10 } }
+)
+
+// Decrement by 5
+db.orderinfo.updateOne(
+  { cust_id: 124 },
+  { $inc: { price: -5 } }
+)
+
+db.orderinfo.find({ cust_id: { $in: [123, 124] } })
+
+// Re-add status field if removed
+db.orderinfo.updateMany({}, { $set: { status: "A" } })
+
+// Now the query
+db.orderinfo.find(
+  { $or: [ { status: "A" }, { price: 250 } ] },
+  { cust_name: 1, _id: 0 }
+)
+
+
+db.orderinfo.find().pretty()
+

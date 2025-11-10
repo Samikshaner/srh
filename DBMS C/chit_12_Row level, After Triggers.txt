@@ -1,0 +1,60 @@
+// Step 1: Library Table
+CREATE TABLE Library (
+    Book_ID INT PRIMARY KEY,
+    Book_Name VARCHAR(100),
+    Author VARCHAR(100),
+    Price DECIMAL(10,2)
+);
+
+// Step 2: Library_Audit Table
+CREATE TABLE Library_Audit (
+    Audit_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Book_ID INT,
+    Book_Name VARCHAR(100),
+    Author VARCHAR(100),
+    Price DECIMAL(10,2),
+    Operation_Type VARCHAR(10),
+    Operation_Time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+// Step 3: Create AFTER Trigger
+
+DELIMITER $$
+
+CREATE TRIGGER trg_Library_Audit_After
+AFTER UPDATE OR DELETE
+ON Library
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit (Book_ID, Book_Name, Author, Price, Operation_Type)
+    VALUES (OLD.Book_ID, OLD.Book_Name, OLD.Author, OLD.Price,
+            CASE
+                WHEN (OLD.Book_ID IS NOT NULL AND NEW.Book_ID IS NOT NULL) THEN 'UPDATE'
+                ELSE 'DELETE'
+            END);
+END$$
+
+DELIMITER ;
+
+// Explanation
+Keyword	Description
+AFTER UPDATE OR DELETE	Trigger executes after the operation finishes successfully.
+FOR EACH ROW	Ensures trigger runs once per affected record.
+OLD	Refers to the record before modification or deletion.
+CASE	Used to identify if the operation was UPDATE or DELETE.
+Library_Audit	Stores historical (old) data and operation details.
+// Example Run
+-- Insert sample data
+INSERT INTO Library VALUES (101, 'Operating System', 'Galvin', 650.00);
+
+-- Update operation
+UPDATE Library
+SET Price = 700.00
+WHERE Book_ID = 101;
+
+-- Delete operation
+DELETE FROM Library
+WHERE Book_ID = 101;
+
+-- Check audit table
+SELECT * FROM Library_Audit;

@@ -1,0 +1,104 @@
+Chit 4
+(Perform on MYSQL Terminal)
+student(S_ID,name,dept_name,tot_cred)
+instructor(T_ID,name,dept_name,salary)
+course(course_id,title,dept_name,credits)
+i. Find the average salary of instructor in those departments where the average salary is more than Rs. 42000/-.
+ii. Increase the salary of each instructor in the computer department by 10%.
+iii. Find the names of instructors whose names are neither ‘Amol’ nor ‘Amit’.
+iv. Find the names of student which contains ‘am’ as its substring.
+v. Find the name of students from computer department that “DBMS” courses they take.
+************************************************************************************************************************************
+sudo mysql;
+create databsee college;
+use college;
+
+Step 1:
+CREATE TABLE student (
+    S_ID INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept_name VARCHAR(50),
+    tot_cred INT);
+
+CREATE TABLE instructor (
+    T_ID INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept_name VARCHAR(50),
+    salary DECIMAL(10,2));
+
+CREATE TABLE course (
+    course_id INT PRIMARY KEY,
+    title VARCHAR(50),
+    dept_name VARCHAR(50),
+    credits INT);
+
+CREATE TABLE takes (
+    S_ID INT,
+    course_id INT);
+
+Step 2:
+INSERT INTO instructor VALUES 
+(1,'Amol','CSE',45000),
+(2,'Amit','CSE',42000),
+(3,'Rohan','IT',48000),
+(4,'Priya','CSE',50000);
+
+
+INSERT INTO student VALUES
+(1,'Madhura','CSE',20),
+(2,'Rakesh','CSE',18),
+(3,'Anamika','IT',22),
+(4,'Rahul','CSE',21);
+
+INSERT INTO course VALUES
+(101,'DBMS','CSE',4),
+(102,'OS','CSE',4),
+(201,'Networking','IT',3);
+
+INSERT INTO takes VALUES
+(1,101),  
+(2,102),  
+(4,101);  
+
+Step 3:
+SELECT dept_name, AVG(salary) AS avg_salary
+FROM instructor
+GROUP BY dept_name
+HAVING AVG(salary) > 42000;
+
+Step 4:
+UPDATE instructor
+SET salary = salary * 1.10
+WHERE dept_name = 'CSE';
+
+Step 5:
+SELECT * FROM instructor;
+
+Step 6:
+SELECT name
+FROM instructor
+WHERE name NOT IN ('Amol','Amit');
+
+Step 7:
+SELECT name
+FROM student
+WHERE name LIKE '%am%';
+
+Step 8:
+SELECT s.name
+FROM student s
+JOIN takes t USING (S_ID)
+JOIN course c USING (course_id)
+WHERE s.dept_name = 'CSE'
+  AND c.title = 'DBMS';
+
+Step 9:
+SELECT * FROM student;
+SELECT * FROM instructor;
+SELECT * FROM takes;
+SELECT * FROM course;
+
+
+
+
+

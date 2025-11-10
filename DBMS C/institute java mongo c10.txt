@@ -1,0 +1,38 @@
+Use Java and MongoDB
+Connectivity with with MongoDB using any Java application.Write Java code for
+Institute Database (MongoDB) and perform following operations
+1. Create Database.
+2. Create Collection
+3. Insert document.
+4. Display Data.
+5. Remove Document
+6. Update Document
+
+mongo
+use InstituteDB
+
+Step 2:
+db.createCollection("students")
+
+step 3:
+db.students.insertOne({
+    rollno: 101,
+    name: "Asha",
+    branch: "Computer",
+    year: "TE",
+    marks: 78
+})
+
+
+step 4:
+db.students.find().pretty()
+
+step 5:
+db.students.deleteOne({ rollno: 101 })
+
+step 6:
+db.students.updateOne(
+    { rollno: 101 },
+    { $set: { marks: 90, name: "Asha Patil" } }
+)
+

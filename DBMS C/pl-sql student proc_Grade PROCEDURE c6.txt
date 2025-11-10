@@ -1,0 +1,87 @@
+Chit 6
+PL/SQL Stored Procedure.
+Write a Stored Procedure namely proc_Grade for the categorization of student. If marks scored by students in
+examination is <=1500 and marks>=990 then student will be placed in distinction category if marks scored are
+between 989 and900 category is first class, if marks 899 and 825 category is Higher Second Class Write a PL/SQL
+block for using procedure created with above requirement. Stud_Marks(name, total_marks) Result(Roll,Name,
+Class).
+*************************************************************************************************************************
+sudo mysql;
+create database student;
+use student;
+
+Step 1:
+DROP TABLE IF EXISTS Stud_Marks;
+
+CREATE TABLE Stud_Marks (
+    Roll INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(50),
+    Total_Marks INT);
+
+Step2:
+INSERT INTO Stud_Marks (Name, Total_Marks) VALUES
+('Rohan', 1200),
+('Priya', 950),
+('Madhura', 880),
+('Anita', 820);
+
+Step 3:
+DELIMITER /
+
+DROP PROCEDURE IF EXISTS proc_Grade;
+
+CREATE PROCEDURE proc_Grade()
+BEGIN
+    DECLARE done INT DEFAULT FALSE;
+    DECLARE v_Roll INT;
+    DECLARE v_Name VARCHAR(50);
+    DECLARE v_Marks INT;
+    DECLARE v_Class VARCHAR(30);
+
+    -- Cursor to read student marks
+    DECLARE cur_Stud CURSOR FOR SELECT Roll, Name, Total_Marks FROM Stud_Marks;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    -- Temporary table to store result
+    DROP TABLE IF EXISTS Result;
+    CREATE TABLE Result (
+        Roll INT,
+        Name VARCHAR(50),
+        Class VARCHAR(30)
+    );
+
+    OPEN cur_Stud;
+
+    read_loop: LOOP
+        FETCH cur_Stud INTO v_Roll, v_Name, v_Marks;
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- Categorization logic
+        IF v_Marks >= 990 AND v_Marks <= 1500 THEN
+            SET v_Class = 'Distinction';
+        ELSEIF v_Marks >= 900 AND v_Marks <= 989 THEN
+            SET v_Class = 'First Class';
+        ELSEIF v_Marks >= 825 AND v_Marks <= 899 THEN
+            SET v_Class = 'Higher Second Class';
+        ELSE
+            SET v_Class = 'Below Standard';
+        END IF;
+
+        -- Insert into Result table
+        INSERT INTO Result VALUES(v_Roll, v_Name, v_Class);
+
+    END LOOP;
+
+    CLOSE cur_Stud;
+
+END
+/
+DELIMITER ;
+
+Step 4:
+CALL proc_Grade();
+
+Step 5:
+SELECT * FROM Result;

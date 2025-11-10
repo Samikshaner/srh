@@ -1,0 +1,117 @@
+Unnamed PL/SQL code block: Use of Control structure and Exception handling is mandatory.
+Write a PL/SQL block of code for the following requirements:-
+Schema:
+1. Borrower(Rollin, Name, DateofIssue, NameofBook, Status)
+2. Fine(Roll_no,Date,Amt)
+Accept roll_no & name of book from user.
+Check the number of days (from date of issue), if days are between 15 to 30 then fine
+amount will be Rs 5per day.
+If no. of days>30, per day fine will be Rs 50 per day & for days less than 30, Rs. 5 per
+day.
+After submitting the book, status will change from I to R.
+If condition of fine is true, then details will be stored into fine table
+*******************************************************************************************************************************
+sudo mysql;
+create database LibraryDB;
+use LibraryDB;
+
+Step 1:
+CREATE TABLE Borrower (
+    Roll_no INT PRIMARY KEY,
+    Name VARCHAR(50),
+    DateOfIssue DATE,
+    NameOfBook VARCHAR(100),
+    Status CHAR(1)      -- 'I' for Issued, 'R' for Returned);
+
+CREATE TABLE Fine (
+    Roll_no INT,
+    Date DATE,
+    Amt INT);
+
+Step 2:
+INSERT INTO Borrower VALUES
+(1, 'Rohan', '2025-09-10', 'DBMS', 'I'),
+(2, 'Priya', '2025-09-25', 'CN', 'I'),
+(3, 'Madhura', '2025-09-20', 'OS', 'I'),
+(4, 'Anita', '2025-09-15', 'DAA', 'I');
+
+Step 3:
+DROP PROCEDURE IF EXISTS Return_Book;
+DELIMITER /
+
+CREATE PROCEDURE Return_Book (
+  IN p_roll INT,
+  IN p_book VARCHAR(100)
+)
+BEGIN
+  DECLARE v_issue DATE;
+  DECLARE v_days INT DEFAULT 0;
+  DECLARE v_fine INT DEFAULT 0;
+  DECLARE no_row INT DEFAULT 0;
+
+  -- Handler: if SELECT INTO finds no row, set no_row = 1
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET no_row = 1;
+
+  -- Fetch issue date
+  SELECT DateOfIssue
+    INTO v_issue
+    FROM Borrower
+   WHERE Roll_no = p_roll AND NameOfBook = p_book;
+
+  -- If no record found, signal error
+  IF no_row = 1 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'No such borrower or book found!';
+  ELSE
+    -- Calculate number of days since issue
+    SET v_days = DATEDIFF(CURDATE(), v_issue);
+
+    -- Fine policy:
+    -- days <= 15 => no fine
+    -- 16..30 => (days - 15) * 5
+    -- >30 => (15 * 5) + (days - 30) * 50
+    IF v_days <= 15 THEN
+      SET v_fine = 0;
+    ELSEIF v_days <= 30 THEN
+      SET v_fine = (v_days - 15) * 5;
+    ELSE
+      SET v_fine = (15 * 5) + (v_days - 30) * 50;
+    END IF;
+
+    -- Update status to Returned
+    UPDATE Borrower
+       SET Status = 'R'
+     WHERE Roll_no = p_roll AND NameOfBook = p_book;
+
+    -- Insert fine record if applicable
+    IF v_fine > 0 THEN
+      INSERT INTO Fine (Roll_no, Date, Amt) VALUES (p_roll, CURDATE(), v_fine);
+    END IF;
+
+    -- Show results to user
+    SELECT p_roll   AS Roll_no,
+           p_book   AS Book,
+           v_issue  AS DateOfIssue,
+           v_days   AS DaysPassed,
+           v_fine   AS FineAmount;
+  END IF;
+END
+/
+DELIMITER ;
+Step 4:
+***call for existing rec
+CALL Return_Book(3, 'OS');
+****call for nonexistng rec
+CALL Return_Book(99, 'NonExistentBook');
+
+step 5:
+*** Check borrower status (should be 'R' after return)
+SELECT * FROM Borrower WHERE Roll_no = 3;
+
+** Check fines table
+SELECT * FROM Fine WHERE Roll_no = 3;
+
+step6 :
+***if you want to re-run: reset borrower status and delete fine (for testing)
+UPDATE Borrower SET Status = 'I' WHERE Roll_no = 3 AND NameOfBook = 'OS';
+DELETE FROM Fine WHERE Roll_no = 3;
+

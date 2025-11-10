@@ -1,0 +1,63 @@
+// Step 1: Create the Library Table
+CREATE TABLE Library (
+    Book_ID INT PRIMARY KEY,
+    Book_Name VARCHAR(100),
+    Author VARCHAR(100),
+    Price DECIMAL(10,2)
+);
+
+// Step 2: Create the Library_Audit Table
+
+This table will store the old values of records that are updated or deleted, along with details like operation type and timestamp.
+
+CREATE TABLE Library_Audit (
+    Audit_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Book_ID INT,
+    Book_Name VARCHAR(100),
+    Author VARCHAR(100),
+    Price DECIMAL(10,2),
+    Operation_Type VARCHAR(10),
+    Operation_Time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+// Step 3: Create the Trigger
+// Before Update or Delete (Row-Level Trigger)
+DELIMITER $$
+
+CREATE TRIGGER trg_Library_Audit
+BEFORE UPDATE OR DELETE
+ON Library
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit (Book_ID, Book_Name, Author, Price, Operation_Type)
+    VALUES (OLD.Book_ID, OLD.Book_Name, OLD.Author, OLD.Price,
+            CASE
+                WHEN (OLD.Book_ID IS NOT NULL AND NEW.Book_ID IS NOT NULL) THEN 'UPDATE'
+                ELSE 'DELETE'
+            END);
+END$$
+
+DELIMITER ;
+
+// Explanation
+Clause	Description
+BEFORE UPDATE OR DELETE	Trigger fires before any update or delete operation on Library.
+FOR EACH ROW	Row-level trigger (executes once for every row affected).
+OLD	Refers to the previous values before update or delete.
+CASE	Used to determine whether the operation is an UPDATE or DELETE.
+Library_Audit	Stores the old data and operation type for tracking.
+//Example Run
+-- Insert sample data
+INSERT INTO Library VALUES (1, 'DBMS Concepts', 'Korth', 550.00);
+
+-- Update operation
+UPDATE Library
+SET Price = 600.00
+WHERE Book_ID = 1;
+
+-- Delete operation
+DELETE FROM Library
+WHERE Book_ID = 1;
+
+-- Check audit table
+SELECT * FROM Library_Audit;

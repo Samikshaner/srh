@@ -1,0 +1,108 @@
+(Perform on MYSQL Terminal) 
+Emp(emp_id,ename, street, city) 
+works(emp_id,c_id,ename, cname, sal) 
+Company(c_id,cname, city) 
+Manager(mgr_id, mgrname) 
+i. 
+Modify the database so that a particular company (eg. ABC) now in Pune 
+ii. Give all managers of Mbank a 10% raise. If salary is >20,000, give only 3% raise. 
+iii. Find out the names of all the employees who works in ‘Bosch’ company in city Pune 
+iv. Delete all records in the works table for employees of a particular company (Eg, SBC Company) 
+whose salary>50,000. 
+
+-- Create database
+CREATE DATABASE companydb;
+
+-- Use database
+USE companydb;
+
+-- Employee table
+CREATE TABLE Emp (
+    emp_id INT PRIMARY KEY,
+    ename VARCHAR(50) NOT NULL,
+    street VARCHAR(50),
+    city VARCHAR(50)
+);
+
+-- Company table
+CREATE TABLE Company (
+    c_id INT PRIMARY KEY,
+    cname VARCHAR(50) NOT NULL,
+    city VARCHAR(50)
+);
+
+-- Works table
+CREATE TABLE works (
+    emp_id INT,
+    c_id INT,
+    ename VARCHAR(50),
+    cname VARCHAR(50),
+    sal DECIMAL(10,2),
+    PRIMARY KEY (emp_id, c_id)
+);
+
+-- Manager table
+CREATE TABLE Manager (
+    mgr_id INT PRIMARY KEY,
+    mgrname VARCHAR(50)
+);
+
+-- Employees
+INSERT INTO Emp VALUES 
+(101,'Rajvaibhavi Kalbhor','Street1','Pune'),
+(102,'Vaishnavi Patil','Street2','Mumbai'),
+(103,'Madhura Dhake','Street3','Nashik');
+
+-- Companies
+INSERT INTO Company VALUES 
+(201,'ABC','Mumbai'),
+(202,'Bosch','Pune'),
+(203,'Mbank','Delhi'),
+(204,'SBC','Chennai');
+
+-- Works
+INSERT INTO works VALUES
+(101,201,'Rajvaibhavi Kalbhor','ABC',18000),
+(102,202,'Vaishnavi Patil','Bosch',22000),
+(103,203,'Madhura Dhake','Mbank',25000),
+(101,202,'Rajvaibhavi Kalbhor','Bosch',21000),
+(102,203,'Vaishnavi Patil','Mbank',19000),
+(103,204,'Madhura Dhake','SBC',60000);
+
+-- Managers
+INSERT INTO Manager VALUES
+(1,'Rohit Sharma'),
+(2,'Anita Deshmukh');
+
+SELECT * FROM Emp;
+SELECT * FROM Company;
+SELECT * FROM Works;
+SELECT * FROM Manager;
+
+UPDATE Company
+SET city='Pune'
+WHERE cname='ABC';
+
+SELECT * FROM Company WHERE cname='ABC';
+
+UPDATE works
+SET sal = CASE
+    WHEN sal > 20000 THEN sal * 1.03
+    ELSE sal * 1.10
+END
+WHERE cname='Mbank';
+
+SELECT * FROM works WHERE cname='Mbank';
+
+SELECT ename 
+FROM works w
+JOIN Company c ON w.cname = c.cname
+WHERE w.cname='Bosch' AND c.city='Pune';
+
+DELETE FROM works
+WHERE cname='SBC' AND sal>50000;
+
+SELECT * FROM works WHERE cname='SBC';
+
+
+

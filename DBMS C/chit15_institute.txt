@@ -1,0 +1,144 @@
+1. Create Database: Institute
+use Institute
+
+
+//This will switch to (or create) the database named Institute.
+
+// 2. Create Collection: Students
+db.createCollection("Students")
+
+
+// This explicitly creates the collection (though inserting data would auto-create it).
+
+// 3. Insert 10 Documents
+db.Students.insertMany([
+  {
+    RollNo: 1,
+    StudentName: "Amit",
+    Age: 16,
+    Branch: "Mechanical",
+    Address: { City: "Pune", State: "Maharashtra" },
+    Hobbies: ["Cricket", "Reading"]
+  },
+  {
+    RollNo: 2,
+    StudentName: "Priya",
+    Age: 17,
+    Branch: "Computer",
+    Address: { City: "Mumbai", State: "Maharashtra" },
+    Hobbies: ["Drawing", "Dancing"]
+  },
+  {
+    RollNo: 3,
+    StudentName: "Rohit",
+    Age: 18,
+    Branch: "Civil",
+    Address: { City: "Nashik", State: "Maharashtra" },
+    Hobbies: ["Gaming", "Cycling"]
+  },
+  {
+    RollNo: 4,
+    StudentName: "Sneha",
+    Age: 15,
+    Branch: "Computer",
+    Address: { City: "Pune", State: "Maharashtra" },
+    Hobbies: ["Music", "Reading"]
+  },
+  {
+    RollNo: 5,
+    StudentName: "Anita",
+    Age: 19,
+    Branch: "IT",
+    Address: { City: "Nagpur", State: "Maharashtra" },
+    Hobbies: ["Singing", "Travelling"]
+  },
+  {
+    RollNo: 6,
+    StudentName: "Ravi",
+    Age: 17,
+    Branch: "ENTC",
+    Address: { City: "Kolhapur", State: "Maharashtra" },
+    Hobbies: ["Photography", "Movies"]
+  },
+  {
+    RollNo: 7,
+    StudentName: "Komal",
+    Age: 16,
+    Branch: "Computer",
+    Address: { City: "Pune", State: "Maharashtra" },
+    Hobbies: ["Cooking", "Writing"]
+  },
+  {
+    RollNo: 8,
+    StudentName: "Ajay",
+    Age: 18,
+    Branch: "Mechanical",
+    Address: { City: "Nashik", State: "Maharashtra" },
+    Hobbies: ["Swimming", "Music"]
+  },
+  {
+    RollNo: 9,
+    StudentName: "Tanvi",
+    Age: 17,
+    Branch: "Civil",
+    Address: { City: "Pune", State: "Maharashtra" },
+    Hobbies: ["Dancing", "Singing"]
+  },
+  {
+    RollNo: 10,
+    StudentName: "Deepak",
+    Age: 16,
+    Branch: "Computer",
+    Address: { City: "Thane", State: "Maharashtra" },
+    Hobbies: ["Sports", "Music"]
+  }
+])
+
+// 4. Display all students’ information
+db.Students.find()
+
+// 5. Display students whose age > 15
+db.Students.find({ Age: { $gt: 15 } })
+
+
+//$gt → greater than.
+
+// 6. Display students sorted by name
+db.Students.find().sort({ StudentName: 1 })
+
+
+// 1 → ascending order, -1 → descending.
+
+// 7. Update branch to “Computer” for RollNo 3
+db.Students.updateOne(
+  { RollNo: 3 },
+  { $set: { Branch: "Computer" } }
+)
+
+// 8. Remove document with RollNo 1
+db.Students.deleteOne({ RollNo: 1 })
+
+// 9. Display students whose name starts with 'A'
+db.Students.find({ StudentName: { $regex: /^A/i } })
+
+
+// 10. Display total number of documents
+db.Students.countDocuments()
+
+// 11. Display only first 5 documents
+db.Students.find().limit(5)
+
+// 12. Display all documents except first 3
+db.Students.find().skip(3)
+
+// 13. Display names of students who live in Pune
+db.Students.find(
+  { "Address.City": "Pune" },
+  { StudentName: 1, _id: 0 }
+)
+
+// 14. Display only names of all students
+db.Students.find({}, { StudentName: 1, _id: 0 })
+
+// 15. Drop the Collection
+db.Students.drop()

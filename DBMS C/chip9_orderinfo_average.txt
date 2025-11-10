@@ -1,0 +1,58 @@
+Step 1: Insert sample documents
+use mydb
+
+db.orderinfo.insertMany([
+  { cust_id: 123, cust_name: "abc", status: "A", price: 250 },
+  { cust_id: 124, cust_name: "xyz", status: "A", price: 400 },
+  { cust_id: 125, cust_name: "pqr", status: "B", price: 1200 },
+  { cust_id: 126, cust_name: "lmn", status: "A", price: 800 }
+])
+
+i. Find the average price for each customer having status 'A'
+
+//Using aggregation:
+
+db.orderinfo.aggregate([
+  { $match: { status: "A" } },
+  { $group: { _id: "$cust_id", avg_price: { $avg: "$price" } } }
+])
+
+
+// This groups customers by cust_id and calculates the average price for those having status A.
+
+ii. Display the status of customers whose price lies between 100 and 1000
+db.orderinfo.find(
+  { price: { $gte: 100, $lte: 1000 } },
+  { status: 1, _id: 0 }
+)
+
+
+// $gte means “greater than or equal to”, $lte means “less than or equal to”.
+This will show only the status field (excluding _id).
+
+iii. Display all customers' information without _id
+db.orderinfo.find({}, { _id: 0 })
+
+
+ This displays all documents but hides the _id field.
+
+iv. Create a simple index on orderinfo collection and fire queries
+
+// Create an index on the status field:
+
+db.orderinfo.createIndex({ status: 1 })
+
+
+// 1 means ascending order.
+
+// Verify created index:
+
+db.orderinfo.getIndexes()
+
+
+// Now fire a query that uses the index:
+
+db.orderinfo.find({ status: "A" })
+
+
+// This query will use the index on status to quickly find matching records.

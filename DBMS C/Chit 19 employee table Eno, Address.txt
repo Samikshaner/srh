@@ -1,0 +1,51 @@
+Chit 19  
+Use MySQL 
+Create a table emp with following fields and constraints 
+Eno –(Constraint:- primary key and apply sequence starts with 101) ,Ename –(Constraint :- not null) 
+Address ––(Constraint :-default ‘Nashik’) ,Joindate, 
+After table creation add field - Post in the emp table. 
+Insert some data in emp table.Create Index on Ename field of employee table.  
+Create View on employee table to show only Ename and Salary. 
+
+
+mysql -u root -p
+
+CREATE DATABASE empdb;
+USE empdb;
+
+CREATE TABLE emp (
+  Eno INT PRIMARY KEY AUTO_INCREMENT,
+  Ename VARCHAR(50) NOT NULL,
+  Address VARCHAR(50) DEFAULT 'Nashik',
+  Joindate DATE
+);
+
+-- Set auto_increment start value to 101
+ALTER TABLE emp AUTO_INCREMENT = 101;
+
+ALTER TABLE emp ADD COLUMN Post VARCHAR(50);
+
+INSERT INTO emp (Ename, Address, Joindate, Post)
+VALUES 
+('Rajvaibhavi Kalbhor', 'Pune', '2021-03-15', 'Manager'),
+('Vaishnavi Patil', 'Mumbai', '2022-04-10', 'Developer'),
+('Madhura Dhake', DEFAULT, '2023-01-05', 'Analyst'),
+('Mansi Shinde', 'Nashik', '2020-07-19', 'Tester'),
+('Mahek Kadam', 'Pune', '2021-11-09', 'Designer');
+
+SELECT * FROM emp;
+
+CREATE INDEX idx_ename ON emp(Ename);
+
+SHOW INDEX FROM emp;
+
+ALTER TABLE emp ADD COLUMN Salary DECIMAL(10,2);
+
+CREATE VIEW emp_view AS
+SELECT Ename, Salary FROM emp;
+
+SELECT * FROM emp_view;
+
+SHOW TABLES;
+SHOW FULL TABLES WHERE Table_type = 'VIEW';
+

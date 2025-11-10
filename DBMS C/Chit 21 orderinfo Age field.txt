@@ -1,0 +1,51 @@
+Chit 21 
+Collection “orderinfo“ which contains the documents given as below(Perform on Mongo Terminal) 
+{ 
+cust_id:123 
+cust_name:”abc”, 
+status:”A”, 
+price:250 
+} 
+i. Add “Age” field to the orderinfo collection 
+duplicates. 
+ii. Create the complex index on orderinfo collection and fire the queries and drop the   
+iii. Display the average price for each customer group by status 
+iv. Change the customer’s name whose status is “B” 
+
+
+
+mongo
+
+use orderdb
+
+db.createCollection("orderinfo")
+
+
+db.orderinfo.insertMany([
+  { cust_id: 123, cust_name: "Rajvaibhavi Kalbhor", status: "A", price: 250 },
+  { cust_id: 124, cust_name: "Vaishnavi Patil", status: "B", price: 300 },
+  { cust_id: 125, cust_name: "Madhura Dhake", status: "A", price: 200 },
+  { cust_id: 126, cust_name: "Mansi Shinde", status: "C", price: 400 },
+  { cust_id: 127, cust_name: "Mahek Kadam", status: "B", price: 350 }
+]);
+
+db.orderinfo.updateMany({}, { $set: { Age: 25 } })
+
+db.orderinfo.createIndex({ status: 1, price: -1 })
+
+db.orderinfo.find({ status: "A" }).sort({ price: -1 }).explain("executionStats")
+
+db.orderinfo.dropIndex("status_1_price_-1")
+
+db.orderinfo.aggregate([
+  { $group: { _id: "$status", avgPrice: { $avg: "$price" } } }
+])
+
+db.orderinfo.updateMany(
+  { status: "B" },
+  { $set: { cust_name: "Updated Customer" } }
+)
+
+db.orderinfo.find()
+
+

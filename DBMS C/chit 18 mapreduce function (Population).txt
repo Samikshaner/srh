@@ -1,0 +1,78 @@
+*********Collection “city “ which contains the documents given as below(Perform on Mongo Terminal) 
+
+mongo
+
+use citydb
+
+db.createCollection("city")
+
+db.city.insertMany([
+  { city: "Pune", type: "urban", state: "MH", population: 5600000 },
+  { city: "Nagpur", type: "urban", state: "MH", population: 2900000 },
+  { city: "Nashik", type: "urban", state: "MH", population: 1700000 },
+  { city: "Nashik Rural", type: "rural", state: "MH", population: 500000 },
+  { city: "Solapur", type: "rural", state: "MH", population: 960000 },
+  { city: "Surat", type: "urban", state: "GJ", population: 7100000 },
+  { city: "Rajkot", type: "urban", state: "GJ", population: 1800000 },
+  { city: "Kutch", type: "rural", state: "GJ", population: 900000 }
+])
+
+db.city.find()
+
+
+*****************State-wise Population
+
+
+var mapFunction = function() {
+  emit(this.state, this.population);
+};
+
+var reduceFunction = function(key, values) {
+  return Array.sum(values);
+};
+
+db.city.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "statewise_population" }
+);
+
+db.statewise_population.find()
+
+**************City-wise Population
+
+
+var mapFunction = function() {
+  emit(this.city, this.population);
+};
+
+var reduceFunction = function(key, values) {
+  return Array.sum(values);
+};
+
+db.city.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "citywise_population" }
+);
+
+db.citywise_population.find()
+
+
+**************Type-wise Population
+
+var mapFunction = function() {
+  emit(this.type, this.population);
+};
+
+var reduceFunction = function(key, values) {
+  return Array.sum(values);
+};
+
+db.city.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "typewise_population" }
+);
+
+db.typewise_population.find()

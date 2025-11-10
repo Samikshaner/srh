@@ -1,0 +1,100 @@
+(Perform on MYSQL Terminal) 
+Empl(e_no, e_name, post, pay_rate) 
+Position(pos_no, post) 
+Duty-alloc (pos_no, e_no, month,year, shift) 
+Implement the following SQL queries 
+i. 
+Get duty allocation details for e_no 123 for the first shift in the month of April 2003 
+ii. Get the employees whose rate of pay is > or equal rate of pay of employees 'Sachin'. 
+iii. Create a view for displaying minimum, maximum and average salary for all the posts. 
+iv. Get count of different employees on each shift having post ‘manager’.
+
+-- Create a new database
+CREATE DATABASE dutydb;
+
+-- Use the database
+USE dutydb;
+
+-- Employee table
+CREATE TABLE Empl (
+    e_no INT PRIMARY KEY,
+    e_name VARCHAR(50),
+    post VARCHAR(50),
+    pay_rate DECIMAL(10,2)
+);
+
+-- Position table
+CREATE TABLE Position (
+    pos_no INT PRIMARY KEY,
+    post VARCHAR(50)
+);
+
+-- Duty Allocation table
+CREATE TABLE Duty_alloc (
+    pos_no INT,
+    e_no INT,
+    month VARCHAR(20),
+    year INT,
+    shift INT,
+    PRIMARY KEY (pos_no, e_no, month, year, shift)
+);
+
+-- Employee
+INSERT INTO Empl VALUES 
+(123,'Rajvaibhavi Kalbhor','Manager',40000),
+(124,'Vaishnavi Patil','Clerk',25000),
+(125,'Madhura Dhake','Manager',45000),
+(126,'Mansi Shinde','Analyst',30000),
+(127,'Mahek Kadam','Clerk',27000),
+(128,'Sachin','Manager',42000);
+
+-- Position
+INSERT INTO Position VALUES
+(1,'Manager'),
+(2,'Clerk'),
+(3,'Analyst');
+
+-- Duty Allocation
+INSERT INTO Duty_alloc VALUES
+(1,123,'April',2003,1),
+(1,123,'April',2003,2),
+(2,124,'April',2003,1),
+(3,126,'April',2003,1),
+(1,125,'April',2003,1),
+(1,128,'April',2003,1);
+
+SELECT * FROM Empl;
+SELECT * FROM Duty_alloc;
+SELECT * FROM Position;
+
+SELECT * 
+FROM Duty_alloc
+WHERE e_no = 123 AND month='April' AND year=2003 AND shift=1;
+
+
+SELECT *
+FROM Empl
+WHERE pay_rate >= (SELECT pay_rate FROM Empl WHERE e_name='Sachin');
+
+
+CREATE VIEW Post_Salary_Stats AS
+SELECT post,
+       MIN(pay_rate) AS Min_Salary,
+       MAX(pay_rate) AS Max_Salary,
+       AVG(pay_rate) AS Avg_Salary
+FROM Empl
+GROUP BY post;
+
+SELECT * FROM Post_Salary_Stats;
+
+
+SELECT d.shift, COUNT(DISTINCT d.e_no) AS Num_Employees
+FROM Duty_alloc AS d
+INNER JOIN Empl AS e 
+    ON d.e_no = e.e_no
+WHERE e.post='Manager'
+GROUP BY d.shift;
+
+
+
+

@@ -1,0 +1,71 @@
+Chit 7
+PL/SQL Stored Function.
+Write a Stored Procedure namely proc_Grade for the categorization of student. If marks scored by students in
+examination is <=1500 and marks>=990 then student will be placed in distinction category if marks scored are
+between 989 and900 category is first class, if marks 899 and 825 category is Higher Second Class Write a PL/SQL
+block for using procedure created with above requirement. Stud_Marks(name, total_marks) Result(Roll,Name,
+Class)
+*******************************************************************************************************************
+sudo mysql;
+create database student;
+use student;
+
+Step1:
+DROP TABLE IF EXISTS Stud_Marks;
+
+CREATE TABLE Stud_Marks (
+    Roll INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(50),
+    Total_Marks INT);
+
+Step 2:
+INSERT INTO Stud_Marks (Name, Total_Marks) VALUES
+('Rohit', 1200),
+('Pranita', 950),
+('Sneha', 880),
+('Anita', 820);
+
+Step 3:
+DELIMITER /
+
+DROP FUNCTION IF EXISTS func_Grade;
+
+CREATE FUNCTION func_Grade(marks INT) RETURNS VARCHAR(30)
+DETERMINISTIC
+BEGIN
+    DECLARE grade VARCHAR(30);
+
+    IF marks >= 990 AND marks <= 1500 THEN
+        SET grade = 'Distinction';
+    ELSEIF marks >= 900 AND marks <= 989 THEN
+        SET grade = 'First Class';
+    ELSEIF marks >= 825 AND marks <= 899 THEN
+        SET grade = 'Higher Second Class';
+    ELSE
+        SET grade = 'Below Standard';
+    END IF;
+
+    RETURN grade;
+END
+/
+DELIMITER ;
+
+Step 4:
+DROP TABLE IF EXISTS Result;
+
+CREATE TABLE Result (
+    Roll INT,
+    Name VARCHAR(50),
+    Class VARCHAR(30)
+);
+
+Step 5:
+INSERT INTO Result (Roll, Name, Class)
+SELECT Roll, Name, func_Grade(Total_Marks) AS Class
+FROM Stud_Marks;
+
+Step 6:
+SELECT * FROM Result;
+
+
+

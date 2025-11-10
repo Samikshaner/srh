@@ -1,0 +1,104 @@
+Chit 20 
+Use MongoDB 
+Indexing 
+1. Create Collection 
+2. Insert some Documents 
+3. Create Single Index, 
+4. Create Compound Index, 
+5. Create Unique on Collection 
+6. Show Index Information 
+7. Remove Index 
+Aggregation 
+Collection creation Student and insert following data in that: 
+Rollno:1,name:'Navin',subject:'DMSA',marks:78 
+Rollno:2,name:'anusha',subject:'OSD',marks:75 
+Rollno:3,name:'ravi',subject:'TOC',marks:69 
+Rollno:4,name:'veena',subject:'TOC',marks:70 
+Rollno:5,name:‘Pravini',subject:‘OSD',marks:80 
+Rollno:6,name: ‘Reena',subject: ‘DMSA',marks:50 
+Rollno:7,name:‘Geeta',subject:‘CN',marks:90 
+Rollno:8,name:‘Akash',subject:‘CN',marks:85 
+1. Write aggregate function to find Max marks of Each Subject. 
+2. Write aggregate function to find Min marks of Each Subject. 
+3. Write aggregate function to find Sum of marks of Each Subject. 
+4. Write aggregate function to find Avg marks of Each Subject. 
+5. Write aggregate function to find first record Each Subject. 
+6. Write aggregate function to find Last record of Each Subject. 
+7. Write aggregate function to find count number of records of each subject 
+8. Write aggregate function to find count number of records of each subject 
+
+
+
+mongo
+
+use indexdb
+
+db.createCollection("employee")
+
+db.employee.insertMany([
+  { Eno: 101, Ename: "Rajvaibhavi Kalbhor", Dept: "HR", Salary: 55000 },
+  { Eno: 102, Ename: "Vaishnavi Patil", Dept: "Finance", Salary: 60000 },
+  { Eno: 103, Ename: "Madhura Dhake", Dept: "IT", Salary: 50000 },
+  { Eno: 104, Ename: "Mansi Shinde", Dept: "IT", Salary: 52000 },
+  { Eno: 105, Ename: "Mahek Kadam", Dept: "HR", Salary: 58000 }
+]);
+
+db.employee.find()
+
+db.employee.createIndex({ Ename: 1 })
+
+db.employee.createIndex({ Dept: 1, Salary: -1 })
+
+db.employee.createIndex({ Eno: 1 }, { unique: true })
+
+db.employee.getIndexes()
+
+db.employee.dropIndex("Ename_1")
+
+🧩*************** PART 2 — AGGREGATION
+
+use aggdb
+
+db.createCollection("student")
+
+db.student.insertMany([
+  { Rollno: 1, name: "Navin", subject: "DMSA", marks: 78 },
+  { Rollno: 2, name: "Anusha", subject: "OSD", marks: 75 },
+  { Rollno: 3, name: "Ravi", subject: "TOC", marks: 69 },
+  { Rollno: 4, name: "Veena", subject: "TOC", marks: 70 },
+  { Rollno: 5, name: "Pravini", subject: "OSD", marks: 80 },
+  { Rollno: 6, name: "Reena", subject: "DMSA", marks: 50 },
+  { Rollno: 7, name: "Geeta", subject: "CN", marks: 90 },
+  { Rollno: 8, name: "Akash", subject: "CN", marks: 85 }
+])
+
+db.student.aggregate([
+  { $group: { _id: "$subject", maxMarks: { $max: "$marks" } } }
+])
+
+db.student.aggregate([
+  { $group: { _id: "$subject", minMarks: { $min: "$marks" } } }
+])
+
+db.student.aggregate([
+  { $group: { _id: "$subject", totalMarks: { $sum: "$marks" } } }
+])
+
+db.student.aggregate([
+  { $group: { _id: "$subject", avgMarks: { $avg: "$marks" } } }
+])
+
+db.student.aggregate([
+  { $group: { _id: "$subject", firstRecord: { $first: "$$ROOT" } } }
+])
+
+db.student.aggregate([
+  { $group: { _id: "$subject", lastRecord: { $last: "$$ROOT" } } }
+])
+
+db.student.aggregate([
+  { $group: { _id: "$subject", count: { $sum: 1 } } }
+])
+
+
+

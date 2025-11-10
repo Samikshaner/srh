@@ -1,0 +1,65 @@
+Chit 3
+Unnamed PL/SQL code block: Use of Control structure and Exception handling is mandatory. Write a PL/SQL
+block of code for the following requirements:-Consider table Stud(Roll, Att,Status) Write a PL/SQL block for
+following requirement and handle the exceptions. Roll no. of student will be entered by user. Attendance of roll no.
+entered by user will be checked in Stud table. If attendance is less than 75% then display the message “Term not
+granted” and set the status in stud table as “D”. Otherwise display message “Term granted” and set the status in stud
+table as “ND” .
+*******************************************************************************************************************************
+sudo mysql;
+create database compl;
+use compl;
+step 1:
+CREATE TABLE Stud (
+    Roll INT PRIMARY KEY,
+    Att DECIMAL(5,2),
+    Status CHAR(2)
+);
+/
+
+step 2:
+INSERT INTO Stud VALUES (1, 80, NULL);
+INSERT INTO Stud VALUES (2, 65, NULL);
+INSERT INTO Stud VALUES (3, 90, NULL);
+/
+
+step3:
+DROP PROCEDURE IF EXISTS Check_Attendance;
+
+step4:
+DELIMITER /
+
+CREATE PROCEDURE Check_Attendance(IN rno INT)
+BEGIN
+  DECLARE att_percent DECIMAL(5,2);
+  DECLARE no_row INT DEFAULT 0;
+
+  -- If SELECT ... INTO finds no row, set no_row = 1
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET no_row = 1;
+
+  -- Fetch attendance
+  SELECT Att INTO att_percent
+    FROM Stud
+   WHERE Roll = rno;
+
+  IF no_row = 1 THEN
+    -- Custom error if roll not found
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'No such roll number found';
+  ELSE
+    IF att_percent < 75 THEN
+      UPDATE Stud SET Status = 'D' WHERE Roll = rno;
+      SELECT 'Term not granted' AS Result;
+    ELSE
+      UPDATE Stud SET Status = 'ND' WHERE Roll = rno;
+      SELECT 'Term granted' AS Result;
+    END IF;
+  END IF;
+END
+/
+DELIMITER ;
+
+step5:
+CALL Check_Attendance(2);
+
+step 6:
+SELECT * FROM Stud WHERE Roll = 2;

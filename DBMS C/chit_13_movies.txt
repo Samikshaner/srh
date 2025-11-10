@@ -1,0 +1,72 @@
+Step 1: Insert sample documents
+
+Run these commands in Mongo shell (or MongoDB terminal):
+
+use mydb
+
+db.movies.insertMany([
+  {
+    name: "Movie1",
+    type: "action",
+    budget: 1000000,
+    producer: { name: "producer1", address: "PUNE" }
+  },
+  {
+    name: "Movie2",
+    type: "drama",
+    budget: 90000,
+    producer: { name: "producer2", address: "MUMBAI" }
+  },
+  {
+    name: "Movie3",
+    type: "action",
+    budget: 2500000,
+    producer: { name: "producer1", address: "PUNE" }
+  }
+])
+
+🔹 Queries
+i. Find the name of movies having budget greater than 1,00,000
+db.movies.find(
+  { budget: { $gt: 100000 } },
+  { name: 1, _id: 0 }
+)
+
+
+✅ Explanation:
+
+$gt → greater than
+
+Only displays the name field and hides _id.
+
+ii. Find the name of producer who lives in Pune
+db.movies.find(
+  { "producer.address": "PUNE" },
+  { "producer.name": 1, _id: 0 }
+)
+
+
+✅ Explanation:
+
+"producer.address" accesses the nested field inside producer.
+
+Shows only the producer’s name.
+
+iii. Update the type of movie “action” to “horror”
+db.movies.updateMany(
+  { type: "action" },
+  { $set: { type: "horror" } }
+)
+
+
+✅ Explanation:
+
+updateMany updates all documents where type is "action".
+
+$set assigns a new value "horror".
+
+iv. Find all the documents produced by name “producer1” with their address
+db.movies.find(
+  { "producer.name": "producer1" },
+  { name: 1, "producer.address": 1, _id: 0 }
+)
